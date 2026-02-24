@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synthetic Sweden</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --se-blue: #006AA7;
+            --se-blue-deep: #004C7A;
+            --se-blue-light: #E8F2F8;
+            --se-blue-muted: #8BB8D4;
+            --se-yellow: #FECC00;
+            --se-yellow-warm: #FFD633;
+            --se-yellow-pale: #FFF8DC;
+            --surface: #FAFBFC;
+            --surface-raised: #FFFFFF;
+            --surface-sunken: #F0F2F5;
+            --border: #E2E6EA;
+            --border-strong: #C8CED4;
+            --text-primary: #1A2332;
+            --text-secondary: #4A5568;
+            --text-muted: #8895A7;
+            --radius: 8px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,30,60,0.06);
+            --shadow-md: 0 4px 16px rgba(0,30,60,0.08);
+            --shadow-lg: 0 8px 32px rgba(0,30,60,0.10);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+            background: var(--surface);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hero {
+            background: var(--se-blue);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 80%, rgba(254,204,0,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 20%, rgba(255,255,255,0.06) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 80px 32px 72px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-eyebrow {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--se-yellow);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .hero h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(40px, 6vw, 64px);
+            font-weight: 400;
+            line-height: 1.08;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero h1 span {
+            color: var(--se-yellow);
+        }
+
+        .hero-desc {
+            font-size: 17px;
+            line-height: 1.65;
+            color: rgba(255,255,255,0.78);
+            max-width: 560px;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 32px;
+            margin-top: 36px;
+            padding-top: 28px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .hero-stat { display: flex; flex-direction: column; gap: 2px; }
+
+        .hero-stat-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            color: var(--se-yellow);
+        }
+
+        .hero-stat-label {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 48px 32px 96px;
+        }
+
+        .controls-card {
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .controls-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .controls-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            color: var(--text-primary);
+        }
+
+        .source-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            cursor: pointer;
+        }
+
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: var(--border-strong);
+            border-radius: 12px;
+            transition: background 0.25s;
+        }
+
+        .toggle-switch input:checked + .toggle-track { background: var(--se-blue); }
+
+        .toggle-track::after {
+            content: '';
+            position: absolute;
+            top: 3px; left: 3px;
+            width: 18px; height: 18px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.25s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .toggle-switch input:checked + .toggle-track::after { transform: translateX(20px); }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .field { display: flex; flex-direction: column; gap: 8px; }
+        .field-full { grid-column: 1 / -1; }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .field input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--surface-sunken);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .field input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px; height: 20px;
+            background: var(--se-blue);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,106,167,0.3);
+            transition: transform 0.15s;
+        }
+
+        .field input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+        .range-row { display: flex; align-items: center; gap: 14px; }
+        .range-row input { flex: 1; }
+
+        .range-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 20px;
+            color: var(--se-blue);
+            min-width: 64px;
+            text-align: right;
+        }
+
+        select, input[type="text"], input[type="number"], textarea {
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+            font-size: 14px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+            border-color: var(--se-blue);
+            box-shadow: 0 0 0 3px rgba(0,106,167,0.1);
+        }
+
+        textarea { resize: vertical; min-height: 64px; }
+
+        .custom-quotas {
+            grid-column: 1 / -1;
+            display: none;
+            gap: 16px;
+        }
+
+        .custom-quotas.visible {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .quota-group h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .quota-slider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .quota-slider input[type="range"] { flex: 1; height: 4px; }
+
+        .quota-slider .quota-val {
+            min-width: 36px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--se-blue);
+            font-size: 12px;
+        }
+
+        .quota-slider .quota-label { min-width: 48px; }
+
+        .advanced-row {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+        }
+
+        .advanced-row .field { flex: 1; }
+
+        .btn-generate {
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 14px 40px;
+            background: var(--se-blue);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,106,167,0.25);
+            white-space: nowrap;
+        }
+
+        .btn-generate:hover {
+            background: var(--se-blue-deep);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0,106,167,0.3);
+        }
+
+        .btn-generate:active { transform: translateY(0); }
+        .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .btn-generate.loading { position: relative; color: transparent; }
+
+        .btn-generate.loading::after {
+            content: '';
+            position: absolute;
+            width: 18px; height: 18px;
+            top: 50%; left: 50%;
+            margin: -9px 0 0 -9px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .results { margin-top: 48px; display: none; }
+        .results.visible { display: block; }
+
+        .results-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .results-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 26px;
+        }
+
+        .results-meta { font-size: 13px; color: var(--text-muted); }
+        .results-meta strong { color: var(--se-blue); }
+
+        .charts-section { margin-bottom: 40px; }
+
+        .charts-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px 20px 20px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(12px);
+            animation: fadeUp 0.4s ease forwards;
+        }
+
+        .chart-card:nth-child(1) { animation-delay: 0.05s; }
+        .chart-card:nth-child(2) { animation-delay: 0.1s; }
+        .chart-card:nth-child(3) { animation-delay: 0.15s; }
+        .chart-card:nth-child(4) { animation-delay: 0.2s; }
+        .chart-card:nth-child(5) { animation-delay: 0.25s; }
+        .chart-card:nth-child(6) { animation-delay: 0.3s; }
+
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        .chart-card h3 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            text-transform: capitalize;
+        }
+
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 180px;
+            margin: 0 auto;
+        }
+
+        .panel-section { margin-bottom: 40px; }
+
+        .panel-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .panel-table-wrap {
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .panel-table thead { background: var(--surface-sunken); }
+
+        .panel-table th {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .panel-table tbody tr {
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .panel-table tbody tr:hover { background: var(--se-blue-light); }
+        .panel-table tbody tr:last-child td { border-bottom: none; }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .tag-m { background: #DBEAFE; color: #1E40AF; }
+        .tag-f { background: #FCE7F3; color: #9D174D; }
+        .tag-age { background: var(--se-yellow-pale); color: #92400E; }
+
+        .prompt-section { margin-bottom: 20px; }
+
+        .prompt-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .prompt-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .btn-copy {
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 16px;
+            background: var(--surface-sunken);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-copy:hover { background: var(--se-blue); color: white; border-color: var(--se-blue); }
+        .btn-copy.copied { background: #059669; color: white; border-color: #059669; }
+
+        .prompt-box {
+            background: var(--text-primary);
+            color: #D4DAE3;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 12.5px;
+            line-height: 1.7;
+            max-height: 360px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .prompt-box::-webkit-scrollbar { width: 6px; }
+        .prompt-box::-webkit-scrollbar-track { background: transparent; }
+        .prompt-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+        .footer {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 32px 48px;
+            text-align: center;
+        }
+
+        .footer-line { height: 1px; background: var(--border); margin-bottom: 24px; }
+        .footer p { font-size: 12px; color: var(--text-muted); }
+        .footer a { color: var(--se-blue); text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 700px) {
+            .hero-inner { padding: 56px 24px 48px; }
+            .hero-meta { flex-wrap: wrap; gap: 20px; }
+            .main { padding: 32px 20px 64px; }
+            .controls-card { padding: 24px; }
+            .controls-grid { grid-template-columns: 1fr; }
+            .custom-quotas.visible { grid-template-columns: 1fr; }
+            .charts-grid { grid-template-columns: repeat(2, 1fr); }
+            .panel-table-wrap { overflow-x: auto; }
+            .panel-table { min-width: 640px; }
+        }
+
+        @media (max-width: 480px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+        <div class="hero-eyebrow">Population Synthesis Toolkit</div>
+        <h1>Synthetic <span>Sweden</span></h1>
+        <p class="hero-desc">
+            Generate statistically representative synthetic populations from
+            SCB demographic data. Build focus panels for LLM-powered research simulations
+            with real Swedish population distributions.
+        </p>
+        <div class="hero-meta">
+            <div class="hero-stat">
+                <div class="hero-stat-value">8.02M</div>
+                <div class="hero-stat-label">Adult population modeled</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-value">6</div>
+                <div class="hero-stat-label">Demographic attributes</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-value">IPF</div>
+                <div class="hero-stat-label">Iterative proportional fitting</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-value">SCB</div>
+                <div class="hero-stat-label">Statistics Sweden data</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="main">
+    <div class="controls-card">
+        <div class="controls-header">
+            <div class="controls-title">Configure Panel</div>
+            <label class="source-toggle">
+                <span>Live SCB data</span>
+                <div class="toggle-switch">
+                    <input type="checkbox" id="scb-toggle">
+                    <div class="toggle-track"></div>
+                </div>
+            </label>
+        </div>
+        <div class="controls-grid">
+            <div class="field">
+                <label for="pop-size">Population sample size</label>
+                <div class="range-row">
+                    <input type="range" id="pop-size" min="5000" max="200000" step="5000" value="50000">
+                    <div class="range-value" id="pop-size-val">50,000</div>
+                </div>
+            </div>
+            <div class="field">
+                <label for="panel-size">Focus panel size</label>
+                <div class="range-row">
+                    <input type="range" id="panel-size" min="2" max="60" step="1" value="20">
+                    <div class="range-value" id="panel-size-val">20</div>
+                </div>
+            </div>
+            <div class="field">
+                <label for="preset">Panel preset</label>
+                <select id="preset">
+                    <option value="balanced">Balanced (default)</option>
+                    <option value="young_adults">Young Adults</option>
+                    <option value="rural">Rural Focus</option>
+                    <option value="professionals">Professionals</option>
+                    <option value="pensioners">Pensioners</option>
+                    <option value="custom">Custom Quotas</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="seed">Seed (reproducibility)</label>
+                <input type="number" id="seed" value="42" min="0" max="999999">
+            </div>
+            <div class="custom-quotas" id="custom-quotas">
+                <div class="quota-group">
+                    <h4>Sex distribution</h4>
+                    <div class="quota-slider">
+                        <span class="quota-label">Male</span>
+                        <input type="range" id="q-male" min="0" max="100" value="50" step="5">
+                        <span class="quota-val" id="q-male-val">50%</span>
+                    </div>
+                    <div class="quota-slider">
+                        <span class="quota-label">Female</span>
+                        <input type="range" id="q-female" min="0" max="100" value="50" step="5" disabled>
+                        <span class="quota-val" id="q-female-val">50%</span>
+                    </div>
+                </div>
+                <div class="quota-group">
+                    <h4>Age distribution</h4>
+                    <div class="quota-slider">
+                        <span class="quota-label">18-29</span>
+                        <input type="range" class="age-quota" data-group="18-29" min="0" max="100" value="25" step="5">
+                        <span class="quota-val age-val" data-group="18-29">25%</span>
+                    </div>
+                    <div class="quota-slider">
+                        <span class="quota-label">30-44</span>
+                        <input type="range" class="age-quota" data-group="30-44" min="0" max="100" value="25" step="5">
+                        <span class="quota-val age-val" data-group="30-44">25%</span>
+                    </div>
+                    <div class="quota-slider">
+                        <span class="quota-label">45-64</span>
+                        <input type="range" class="age-quota" data-group="45-64" min="0" max="100" value="25" step="5">
+                        <span class="quota-val age-val" data-group="45-64">25%</span>
+                    </div>
+                    <div class="quota-slider">
+                        <span class="quota-label">65+</span>
+                        <input type="range" class="age-quota" data-group="65+" min="0" max="100" value="25" step="5">
+                        <span class="quota-val age-val" data-group="65+">25%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="field field-full">
+                <label for="task-desc">Task description (for LLM prompt)</label>
+                <textarea id="task-desc" placeholder="e.g. How would these respondents react to proposed changes in pension policy?"></textarea>
+            </div>
+            <div class="advanced-row">
+                <div class="field" style="flex:1"></div>
+                <button class="btn-generate" id="btn-generate">Generate Panel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="results" id="results">
+        <div class="results-header">
+            <div class="results-title">Population Analysis</div>
+            <div class="results-meta" id="results-meta"></div>
+        </div>
+
+        <div class="charts-section">
+            <div class="charts-section-title">Demographic Distributions</div>
+            <div class="charts-grid" id="charts-grid"></div>
+        </div>
+
+        <div class="panel-section">
+            <div class="panel-section-title">Focus Panel Members</div>
+            <div class="panel-table-wrap">
+                <table class="panel-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Age</th>
+                            <th>Sex</th>
+                            <th>Education</th>
+                            <th>Region</th>
+                            <th>Employment</th>
+                            <th>Income</th>
+                        </tr>
+                    </thead>
+                    <tbody id="panel-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-section-header">
+                <div class="prompt-section-title">LLM Prompt Output</div>
+                <button class="btn-copy" id="btn-copy">Copy to clipboard</button>
+            </div>
+            <div class="prompt-box" id="prompt-box"></div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-line"></div>
+    <p id="footer-text"></p>
+</footer>
+
+<script>
+(function() {
+    'use strict';
+
+    var CHART_COLORS = ['#006AA7','#FECC00','#2D9CDB','#F2994A','#27AE60','#9B51E0','#EB5757','#00B8A9'];
+
+    var ATTR_LABELS = {
+        age_group: 'Age Group',
+        sex: 'Sex',
+        education: 'Education',
+        region_type: 'Region',
+        employment: 'Employment',
+        income_quintile: 'Income Quintile'
+    };
+
+    var VALUE_LABELS = {
+        M: 'Male', F: 'Female',
+        '18-29': '18\u201329', '30-44': '30\u201344', '45-64': '45\u201364', '65+': '65+',
+        compulsory: 'Compulsory', secondary: 'Secondary', post_secondary: 'Post-secondary',
+        metro: 'Metro', urban: 'Urban', rural: 'Rural',
+        employed: 'Employed', unemployed: 'Unemployed', student: 'Student', retired: 'Retired', other: 'Other',
+        Q1: 'Q1', Q2: 'Q2', Q3: 'Q3', Q4: 'Q4', Q5: 'Q5'
+    };
+
+    var PRESETS = {
+        balanced: { quotas: { sex: { M: 0.5, F: 0.5 }, age_group: { '18-29': 0.25, '30-44': 0.25, '45-64': 0.25, '65+': 0.25 }}},
+        young_adults: { strata: { age_group: ['18-29', '30-44'] }},
+        rural: { strata: { region_type: ['rural'] }},
+        professionals: { strata: { employment: ['employed'], education: ['post_secondary'], income_quintile: ['Q4', 'Q5'] }},
+        pensioners: { strata: { age_group: ['65+'], employment: ['retired'] }}
+    };
+
+    var charts = {};
+
+    // Footer
+    var footerText = document.getElementById('footer-text');
+    footerText.textContent = 'Synthetic Sweden \u00B7 Built on SCB Open Data (CC0) \u00B7 Population data via Iterative Proportional Fitting';
+
+    // Slider interactions
+    var popSlider = document.getElementById('pop-size');
+    var popVal = document.getElementById('pop-size-val');
+    var panelSlider = document.getElementById('panel-size');
+    var panelVal = document.getElementById('panel-size-val');
+    var presetSelect = document.getElementById('preset');
+    var customQuotas = document.getElementById('custom-quotas');
+    var maleSlider = document.getElementById('q-male');
+
+    popSlider.addEventListener('input', function() {
+        popVal.textContent = Number(popSlider.value).toLocaleString();
+    });
+
+    panelSlider.addEventListener('input', function() {
+        panelVal.textContent = panelSlider.value;
+    });
+
+    presetSelect.addEventListener('change', function() {
+        customQuotas.classList.toggle('visible', presetSelect.value === 'custom');
+    });
+
+    maleSlider.addEventListener('input', function() {
+        var m = Number(maleSlider.value);
+        document.getElementById('q-male-val').textContent = m + '%';
+        document.getElementById('q-female').value = 100 - m;
+        document.getElementById('q-female-val').textContent = (100 - m) + '%';
+    });
+
+    document.querySelectorAll('.age-quota').forEach(function(s) {
+        s.addEventListener('input', function() {
+            document.querySelector('.age-val[data-group="' + s.dataset.group + '"]').textContent = s.value + '%';
+        });
+    });
+
+    // Generate button
+    document.getElementById('btn-generate').addEventListener('click', generate);
+    document.getElementById('btn-copy').addEventListener('click', copyPrompt);
+
+    async function generate() {
+        var btn = document.getElementById('btn-generate');
+        btn.disabled = true;
+        btn.classList.add('loading');
+
+        var preset = presetSelect.value;
+        var body = {
+            population_size: Number(popSlider.value),
+            panel_size: Number(panelSlider.value),
+            use_scb_api: document.getElementById('scb-toggle').checked,
+            task_description: document.getElementById('task-desc').value,
+            seed: Number(document.getElementById('seed').value)
+        };
+
+        if (preset === 'custom') {
+            var m = Number(maleSlider.value) / 100;
+            var ages = {};
+            document.querySelectorAll('.age-quota').forEach(function(s) {
+                ages[s.dataset.group] = Number(s.value) / 100;
+            });
+            body.quotas = { sex: { M: m, F: 1 - m }, age_group: ages };
+        } else if (PRESETS[preset]) {
+            if (PRESETS[preset].quotas) body.quotas = PRESETS[preset].quotas;
+            if (PRESETS[preset].strata) body.strata = PRESETS[preset].strata;
+        }
+
+        try {
+            var res = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            var data = await res.json();
+            renderResults(data);
+        } catch (e) {
+            alert('Generation failed: ' + e.message);
+        } finally {
+            btn.disabled = false;
+            btn.classList.remove('loading');
+        }
+    }
+
+    function renderResults(data) {
+        var results = document.getElementById('results');
+        results.classList.add('visible');
+
+        // Meta - safe DOM construction
+        var meta = document.getElementById('results-meta');
+        meta.textContent = '';
+        var strong = document.createElement('strong');
+        strong.textContent = data.panel.length;
+        meta.appendChild(strong);
+        var sourceLabel = data.source === 'scb_api' ? 'SCB API' : 'Built-in distributions';
+        meta.appendChild(document.createTextNode(
+            ' panelists \u00B7 ' + sourceLabel + ' \u00B7 ' + data.generation_time_ms + 'ms \u00B7 seed ' + data.seed
+        ));
+
+        renderCharts(data.population_summary);
+        renderTable(data.panel);
+
+        document.getElementById('prompt-box').textContent = data.llm_prompt;
+        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderCharts(summary) {
+        var grid = document.getElementById('charts-grid');
+        grid.textContent = '';
+
+        Object.values(charts).forEach(function(c) { c.destroy(); });
+        charts = {};
+
+        var attrOrder = ['age_group', 'sex', 'education', 'region_type', 'employment', 'income_quintile'];
+
+        attrOrder.forEach(function(attr, i) {
+            if (!summary[attr]) return;
+
+            var card = document.createElement('div');
+            card.className = 'chart-card';
+            card.style.animationDelay = (i * 0.06) + 's';
+
+            var title = document.createElement('h3');
+            title.textContent = ATTR_LABELS[attr] || attr;
+
+            var wrap = document.createElement('div');
+            wrap.className = 'chart-wrap';
+
+            var canvas = document.createElement('canvas');
+            canvas.id = 'chart-' + attr;
+
+            wrap.appendChild(canvas);
+            card.appendChild(title);
+            card.appendChild(wrap);
+            grid.appendChild(card);
+
+            var labels = Object.keys(summary[attr]).map(function(k) { return VALUE_LABELS[k] || k; });
+            var values = Object.values(summary[attr]).map(function(v) { return Math.round(v * 1000) / 10; });
+            var colors = CHART_COLORS.slice(0, labels.length);
+
+            charts[attr] = new Chart(canvas, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF',
+                        hoverBorderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '58%',
+                    animation: { animateRotate: true, duration: 800, delay: i * 80 },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 10, boxHeight: 10, padding: 8,
+                                font: { family: "'Atkinson Hyperlegible'", size: 11 },
+                                color: '#4A5568',
+                                usePointStyle: true,
+                                pointStyle: 'rectRounded'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1A2332',
+                            titleFont: { family: "'Atkinson Hyperlegible'", size: 12, weight: '700' },
+                            bodyFont: { family: "'Atkinson Hyperlegible'", size: 12 },
+                            padding: 10, cornerRadius: 6,
+                            callbacks: {
+                                label: function(ctx) { return ' ' + ctx.label + ': ' + ctx.parsed + '%'; }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    }
+
+    function createTag(text, className) {
+        var span = document.createElement('span');
+        span.className = 'tag ' + className;
+        span.textContent = text;
+        return span;
+    }
+
+    function renderTable(panel) {
+        var tbody = document.getElementById('panel-tbody');
+        tbody.textContent = '';
+
+        panel.forEach(function(p, i) {
+            var tr = document.createElement('tr');
+            tr.style.animationDelay = (i * 0.03) + 's';
+
+            var tdNum = document.createElement('td');
+            tdNum.style.color = 'var(--text-muted)';
+            tdNum.style.fontWeight = '700';
+            tdNum.textContent = i + 1;
+
+            var tdAge = document.createElement('td');
+            tdAge.appendChild(createTag(p.age_group, 'tag-age'));
+
+            var tdSex = document.createElement('td');
+            tdSex.appendChild(createTag(
+                p.sex === 'M' ? 'Male' : 'Female',
+                p.sex === 'M' ? 'tag-m' : 'tag-f'
+            ));
+
+            var tdEdu = document.createElement('td');
+            tdEdu.textContent = VALUE_LABELS[p.education] || p.education;
+
+            var tdRegion = document.createElement('td');
+            tdRegion.textContent = VALUE_LABELS[p.region_type] || p.region_type;
+
+            var tdEmployment = document.createElement('td');
+            tdEmployment.textContent = VALUE_LABELS[p.employment] || p.employment;
+
+            var tdIncome = document.createElement('td');
+            var incomeStrong = document.createElement('strong');
+            incomeStrong.textContent = p.income_quintile;
+            tdIncome.appendChild(incomeStrong);
+
+            tr.appendChild(tdNum);
+            tr.appendChild(tdAge);
+            tr.appendChild(tdSex);
+            tr.appendChild(tdEdu);
+            tr.appendChild(tdRegion);
+            tr.appendChild(tdEmployment);
+            tr.appendChild(tdIncome);
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    function copyPrompt() {
+        var text = document.getElementById('prompt-box').textContent;
+        navigator.clipboard.writeText(text).then(function() {
+            var btn = document.getElementById('btn-copy');
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(function() {
+                btn.textContent = 'Copy to clipboard';
+                btn.classList.remove('copied');
+            }, 2000);
+        });
+    }
+
+})();
+</script>
+</body>
+</html>
